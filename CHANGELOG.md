@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to **HopRelay** (repository `hoprelay`) are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). No release has been cut yet; `v1.0.0` is planned at step `7.7`.
+
+## [Unreleased]
+
+### Added
+
+- **Planning baseline (2026-12-24):** repository prepared before implementation with:
+  - `README.md` portfolio overview, architecture summary, non-goals, target quickstart contract, and document/evidence links.
+  - `ROADMAP.md` phase-level scope, dependency order, exit criteria, non-goals, risks, and stretch goals.
+  - `docs/EXECUTION_PLAN.md` dependency-ordered work queue (`1.1`–`7.7` plus non-blocking stretch workstreams `ST.1`–`ST.10`), each step with goal, prerequisites, primary artifacts, exact verification commands, failure/rollback check, and doc update targets; includes handoff scope/FR/NFR traceability.
+  - `docs/ARCHITECTURE.md` layer diagram, stateful data boundaries, trust boundaries, request flows, lifecycle/Kubernetes topology, and observability contract.
+  - `docs/DECISIONS.md` ADR index (ADR-0001 … ADR-0017) locking handoff defaults and provisional gap-resolution decisions (host capacity profile, phase reorder, local kind/ingress, dev-only ES/Kibana, Redis DB layout, rollup dimension tables/exports, redirect resilience/rate-limit/client-IP trust, toolchain, ownership, secrets, privacy, MinIO public endpoint, HopRelay naming).
+  - `AGENTS.md` AI coding guardrails and daily step execution protocol.
+  - `docs/RUNBOOK.md` starter operational structure (health/readiness checks, bring-up order, rollback/backup placeholders, failure playbooks).
+  - `docs/POSTMORTEMS/` index and template with MTTR fields.
+  - `docs/evidence/README.md` evidence conventions and acceptance gate index.
+
+### Changed
+
+- **Naming correction (2026-12-25):** standardized the product name to **HopRelay** and all derived identifiers, paths, commands, and documentation on `hoprelay` (database, Elasticsearch index/ILM/template names, kind cluster, Kubernetes namespace, `hoprelay.local`, image tags, Helm chart path) per ADR-0017; the source handoff file `E:\projects\HopRelay.md` was corrected as well.
+- Milestone execution order (handoff M6 Kubernetes platform before M5 logging pipeline; chaos/load after observability) recorded in ADR-0004; total scope unchanged.
+- Handoff M6 chaos checks (pod kill/rolling update) deferred to step `7.3` after Phase 6 observability is verified.
+
+### Fixed
+
+- Nothing yet (pre-implementation).
+
+### Security
+
+- Recorded planning defaults: host has no Docker/kind/kubectl/make/Python 3.12 provisioned yet (steps `1.2`/`5.1`); Elasticsearch/Kibana are dev-only with security disabled and port-forward-only access; secrets remain placeholder-only in committed templates; logging redaction requirements documented (no raw IPs/tokens/presigned URLs).
+
+[Unreleased]: https://github.com/alireza15bagheri/hoprelay/commits/main
