@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Step 1.1 — Workstation preflight (2026-12-24):** added `scripts/preflight.sh` and `docs/evidence/1.1-preflight.md`; WSL2 Ubuntu-26.04 capacity baseline passed with risks (host 7.76 GiB RAM, 12 logical CPUs, 59.25 GiB free; missing `make`, `k6`, `uv`, and Python 3.12 recorded for later steps); ADR-0003 updated with measured values.
 - **Planning baseline (2026-12-24):** repository prepared before implementation with:
   - `README.md` portfolio overview, architecture summary, non-goals, target quickstart contract, and document/evidence links.
   - `ROADMAP.md` phase-level scope, dependency order, exit criteria, non-goals, risks, and stretch goals.

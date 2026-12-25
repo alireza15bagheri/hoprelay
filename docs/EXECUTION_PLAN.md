@@ -1,6 +1,6 @@
 # HopRelay — Execution Plan
 
-**Status:** Planning baseline (2026-12-24). No step has been executed yet (all boxes `[ ]`).
+**Status:** Planning baseline (2026-12-24); step 1.1 complete (2026-12-24, PASS WITH RISKS); remaining steps unchecked.
 **Companions:** [`ROADMAP.md`](../ROADMAP.md) · [`DECISIONS.md`](DECISIONS.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`AGENTS.md`](../AGENTS.md) · [`evidence/`](evidence/README.md)
 
 This is the dependency-ordered work queue. Each step is self-contained and can be executed standalone by the daily prompt **`Execute step <STEP_ID> from docs/EXECUTION_PLAN.md`** (e.g., `Execute step 1.1 from docs/EXECUTION_PLAN.md`).
@@ -42,7 +42,7 @@ This is the dependency-ordered work queue. Each step is self-contained and can b
 
 ## Phase 1 — Foundation & Local Development Stack (handoff M0)
 
-### [ ] 1.1 Workstation preflight & capacity baseline
+### [x] 1.1 Workstation preflight & capacity baseline
 
 - **Goal:** Confirm the canonical host meets the baseline and record environment gaps/risks before installing anything.
 - **Prerequisites:** Repository cloned; shell access (no installed tooling required).

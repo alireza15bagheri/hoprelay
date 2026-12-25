@@ -61,14 +61,14 @@
 ## ADR-0003 — Local cluster & host capacity profile
 
 - **Status:** Provisional (based on observed host at planning time)
-- **Context:** Handoff A1/A2 specifies single-node kind/k3d locally with in-cluster backing services and notes Elasticsearch is resource-heavy (R5). No hardware requirements were stated. Observed host: Windows with WSL2 Ubuntu-26.04 installed, **~7.8 GiB total RAM**, **12 logical CPUs**, **~60 GB free** on the repo volume (`E:`); Docker, `make`, `kind`, `kubectl`, `k6` are **not installed** on the Windows side; Windows-side Python is 3.15 only (handoff requires 3.12, which will be provisioned inside WSL2 Ubuntu by step `1.2`).
+- **Context:** Handoff A1/A2 specifies single-node kind/k3d locally with in-cluster backing services and notes Elasticsearch is resource-heavy (R5). No hardware requirements were stated. Observed host at planning time: Windows with WSL2 Ubuntu-26.04 installed, **~7.8 GiB total RAM**, **12 logical CPUs**, **~60 GB free** on the repo volume (`E:`); Docker, `make`, `kind`, `kubectl`, `k6` were **not installed** on the Windows side; Windows-side Python was 3.15 only. Preflight on 2026-12-24 (step `1.1`, [`evidence/1.1-preflight.md`](evidence/1.1-preflight.md)) measured: Windows host physical RAM **7.76 GiB**; WSL2 VM MemTotal **5.79 GiB** + **2.0 GiB** swap; **12 logical CPUs**; **59.25 GiB free** on the repo volume; Docker CLI 29.10.2/Compose v5.8.1, kind 0.33.0, kubectl v1.37.0, git 2.53.0 present in WSL2; `make`, `k6`, `uv`, `python3.12` missing (provisioned by steps `1.2`/`7.5`); no `%UserProfile%\.wslconfig` present.
 - **Decision:**
   - Canonical local execution environment: **WSL2 Ubuntu-26.04**, single-node **kind** cluster named `hoprelay` (k3d allowed only as fallback if kind cannot run), Docker Engine/Compose accessible from that distro.
-  - Minimum supported dev profile (enforced by `scripts/preflight.sh` in `1.1`): Linux/WSL2 x86_64, **≥ 7.5 GiB RAM visible**, **≥ 4 logical CPUs**, **≥ 40 GB free disk** on the repo volume. Below this = FAIL (hard blocker).
+  - Minimum supported dev profile (enforced by `scripts/preflight.sh` in `1.1`): Linux/WSL2 x86_64, **≥ 7.5 GiB RAM visible**, **≥ 4 logical CPUs**, **≥ 40 GB free disk** on the repo volume. Below this = FAIL (hard blocker). On WSL2, "RAM visible" is evaluated against Windows host physical RAM (`Win32_ComputerSystem.TotalPhysicalMemory`) because the WSL2 VM exposes a configurable subset; WSL2 VM MemTotal is reported separately for `.wslconfig` planning. Preflight 2026-12-24 decision: **PASS WITH RISKS**.
   - Capacity mitigations for this 8 GB host: configure `%UserProfile%\.wslconfig` (documented in evidence, not auto-edited) to give WSL2 sufficient memory/swap (e.g. `memory=6GB`, `processors=8`, `swap=4GB`); run either the compose dev stack **or** the kind cluster, never both full stacks at once; ES heap capped at 512 MB with single node/replicas 0; resource requests/limits on every workload; MinIO/Postgres/Redis single-replica dev StatefulSets; trimmed host profile is "PASS WITH RISKS".
   - Production capacity/cluster sizing is not designed in v1 (ADR-0005).
 - **Consequences:** Load-test results (`7.5`) reflect this constrained single-node host; thresholds remain NFR-3 as written. Any host upgrade later does not require a plan change, only updated evidence.
-- **Refs:** handoff §5 A1/A2, §15, §19 R5; observed host outputs 2026-12-24.
+- **Refs:** handoff §5 A1/A2, §15, §19 R5; observed host outputs 2026-12-24; [`evidence/1.1-preflight.md`](evidence/1.1-preflight.md).
 
 ---
 

@@ -24,7 +24,7 @@
 
 | Step | Evidence file | Status | Notes |
 |---|---|---|---|
-| 1.1 | `1.1-preflight.md` | Pending | |
+| 1.1 | `1.1-preflight.md` | Complete (PASS WITH RISKS) | Host 7.76 GiB RAM / 12 CPUs / 59.25 GiB free; missing `make`, `k6`, `uv`, `python3.12` tracked |
 | 1.9 | `1.9-phase-1-gate.md` | Pending | Phase 1 gate |
 | 2.7 | `2.7-phase-2-gate.md` | Pending | Phase 2 gate |
 | 3.4 | `3.4-phase-3-gate.md` | Pending | Phase 3 gate |
