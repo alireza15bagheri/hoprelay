@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Step 1.1 — Workstation preflight (2026-12-24):** added `scripts/preflight.sh` and `docs/evidence/1.1-preflight.md`; WSL2 Ubuntu-26.04 capacity baseline passed with risks (host 7.76 GiB RAM, 12 logical CPUs, 59.25 GiB free; missing `make`, `k6`, `uv`, and Python 3.12 recorded for later steps); ADR-0003 updated with measured values.
+- **Step 1.2 — WSL2 toolchain provisioned (2026-12-25):** pinned `uv` 0.14.0 (SHA-256 verified), Python 3.12.16 via `uv python install`, GNU Make 4.4.1 (Ubuntu package 4.4.1-3) in per-user `~/.local/bin`; verified Docker Engine 29.10.2/Compose v5.8.1 daemon active and git 2.53.0; evidence in `docs/evidence/1.2-toolchain.md`.
 - **Planning baseline (2026-12-24):** repository prepared before implementation with:
   - `README.md` portfolio overview, architecture summary, non-goals, target quickstart contract, and document/evidence links.
   - `ROADMAP.md` phase-level scope, dependency order, exit criteria, non-goals, risks, and stretch goals.

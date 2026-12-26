@@ -1,6 +1,6 @@
 # HopRelay — Execution Plan
 
-**Status:** Planning baseline (2026-12-24); step 1.1 complete (2026-12-24, PASS WITH RISKS); remaining steps unchecked.
+**Status:** Planning baseline (2026-12-24); steps 1.1–1.2 complete (2026-12-25; 1.1 PASS WITH RISKS); remaining steps unchecked.
 **Companions:** [`ROADMAP.md`](../ROADMAP.md) · [`DECISIONS.md`](DECISIONS.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`AGENTS.md`](../AGENTS.md) · [`evidence/`](evidence/README.md)
 
 This is the dependency-ordered work queue. Each step is self-contained and can be executed standalone by the daily prompt **`Execute step <STEP_ID> from docs/EXECUTION_PLAN.md`** (e.g., `Execute step 1.1 from docs/EXECUTION_PLAN.md`).
@@ -57,7 +57,7 @@ This is the dependency-ordered work queue. Each step is self-contained and can b
 - **Failure / rollback check:** If OS is not Linux/WSL2 or capacity below baseline → record `Decision: FAIL`, stop and raise blocker (no repo rollback needed). Observed host at planning time (7.8 GiB RAM, 12 logical CPUs, 60 GB free, WSL2 Ubuntu-26.04) is expected to pass as `PASS WITH RISKS` under ADR-0003.
 - **Doc updates:** `docs/evidence/1.1-preflight.md`, [`DECISIONS.md`](DECISIONS.md) ADR-0003 (note actual observed values if different).
 
-### [ ] 1.2 Provision WSL2 toolchain (Docker Engine/Compose, uv + Python 3.12, make, git)
+### [x] 1.2 Provision WSL2 toolchain (Docker Engine/Compose, uv + Python 3.12, make, git)
 
 - **Goal:** Make the canonical WSL2 Ubuntu distro capable of building images, running compose, and executing Python 3.12 project tasks using pinned tools. Record chosen tool versions (no `latest` installers).
 - **Prerequisites:** `1.1` complete with PASS / PASS WITH RISKS.
