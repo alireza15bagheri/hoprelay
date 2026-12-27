@@ -1,0 +1,93 @@
+[project]
+name = "hoprelay"
+version = "0.1.0"
+description = "Stateless URL shortener with asynchronous click analytics"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+authors = [
+    { name = "Alireza Bagheri" },
+]
+dependencies = []
+
+[dependency-groups]
+core = [
+    "fastapi",
+    "uvicorn[standard]",
+    "sqlalchemy>=2,<3",
+    "alembic",
+    "psycopg[binary]>=3",
+    "redis",
+    "celery[redis]>=5,<6",
+    "pydantic>=2,<3",
+    "pydantic-settings>=2",
+    "pyjwt",
+    "passlib[bcrypt]",
+    "boto3",
+    "python-json-logger",
+    "httpx",
+]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "pre-commit",
+    "locust",
+    "pip-audit",
+]
+
+[tool.uv]
+package = false
+default-groups = ["core", "dev"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "ASYNC", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.12"
+files = ["app"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unused_configs = true
+warn_return_any = true
+strict_equality = true
+exclude = ["^migrations/"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-config --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "integration: tests that require external services (PostgreSQL, Redis, MinIO, Kubernetes)",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]

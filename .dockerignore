@@ -1,0 +1,24 @@
+# Keep the Docker build context minimal; never send local env files or VCS data.
+.git
+.gitignore
+.github/
+.venv/
+.env
+.env.*
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+docs/
+tests/
+loadtest/
+deploy/compose/
+deploy/k8s/
+scripts/
+*.log

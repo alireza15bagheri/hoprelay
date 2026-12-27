@@ -1,0 +1,35 @@
+# Local environment (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Python virtual environments and build artifacts
+.venv/
+.venv*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Test, lint, type-check caches and coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Deployment and evidence scratch files
+deploy/k8s/.image-tag
+docs/evidence/tmp/
+docs/evidence/*.tmp
+*.log
+
+# Editors and OS metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

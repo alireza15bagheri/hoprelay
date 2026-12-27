@@ -1,6 +1,6 @@
 # HopRelay — Execution Plan
 
-**Status:** Planning baseline (2026-12-24); steps 1.1–1.2 complete (2026-12-25; 1.1 PASS WITH RISKS); remaining steps unchecked.
+**Status:** Planning baseline (2026-12-24); steps 1.1–1.3 complete (1.1–1.2 on 2026-12-25; 1.3 on 2026-12-26; 1.1 PASS WITH RISKS); remaining steps unchecked.
 **Companions:** [`ROADMAP.md`](../ROADMAP.md) · [`DECISIONS.md`](DECISIONS.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`AGENTS.md`](../AGENTS.md) · [`evidence/`](evidence/README.md)
 
 This is the dependency-ordered work queue. Each step is self-contained and can be executed standalone by the daily prompt **`Execute step <STEP_ID> from docs/EXECUTION_PLAN.md`** (e.g., `Execute step 1.1 from docs/EXECUTION_PLAN.md`).
@@ -75,7 +75,7 @@ This is the dependency-ordered work queue. Each step is self-contained and can b
 - **Failure / rollback check:** If Docker daemon cannot run inside WSL2 (virtualization/Docker Desktop integration disabled), stop and record blocker; do not proceed to 1.3+. Rollback = uninstall added packages if user requests; no repo changes.
 - **Doc updates:** `docs/evidence/1.2-toolchain.md`, ADR-0012 version note if different from baseline.
 
-### [ ] 1.3 Repository scaffold & Python project metadata
+### [x] 1.3 Repository scaffold & Python project metadata
 
 - **Goal:** Create reproducible project metadata, dependency lockfile, quality tooling configs, and env template (names only) without application logic.
 - **Prerequisites:** `1.2` complete.
