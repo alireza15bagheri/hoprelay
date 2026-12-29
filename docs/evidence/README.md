@@ -27,6 +27,7 @@
 | 1.1 | `1.1-preflight.md` | Complete (PASS WITH RISKS) | Host 7.76 GiB RAM / 12 CPUs / 59.25 GiB free; missing `make`, `k6`, `uv`, `python3.12` tracked |
 | 1.2 | `1.2-toolchain.md` | Complete (PASS) | Pinned `uv` 0.14.0, Python 3.12.16, GNU Make 4.4.1, Docker 29.10.2/Compose v5.8.1, git 2.53.0 |
 | 1.3 | `1.3-scaffold.md` | Complete (PASS) | `pyproject.toml` core/dev groups, `uv.lock` (126 packages), quality configs, placeholder `.env.example` |
+| 1.4 | `1.4-api-skeleton.md` | Complete (PASS) | FastAPI factory, `/healthz`, `/` landing → `/docs`, settings for all env names, 6 tests |
 | 1.9 | `1.9-phase-1-gate.md` | Pending | Phase 1 gate |
 | 2.7 | `2.7-phase-2-gate.md` | Pending | Phase 2 gate |
 | 3.4 | `3.4-phase-3-gate.md` | Pending | Phase 3 gate |

@@ -1,6 +1,6 @@
 # HopRelay — Execution Plan
 
-**Status:** Planning baseline (2026-12-24); steps 1.1–1.3 complete (1.1–1.2 on 2026-12-25; 1.3 on 2026-12-26; 1.1 PASS WITH RISKS); remaining steps unchecked.
+**Status:** Planning baseline (2026-12-24); steps 1.1–1.4 complete (1.1–1.2 on 2026-12-25; 1.3 on 2026-12-26; 1.4 on 2026-12-27; 1.1 PASS WITH RISKS); remaining steps unchecked.
 **Companions:** [`ROADMAP.md`](../ROADMAP.md) · [`DECISIONS.md`](DECISIONS.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`AGENTS.md`](../AGENTS.md) · [`evidence/`](evidence/README.md)
 
 This is the dependency-ordered work queue. Each step is self-contained and can be executed standalone by the daily prompt **`Execute step <STEP_ID> from docs/EXECUTION_PLAN.md`** (e.g., `Execute step 1.1 from docs/EXECUTION_PLAN.md`).
@@ -96,7 +96,7 @@ This is the dependency-ordered work queue. Each step is self-contained and can b
 - **Failure / rollback check:** If lock resolution conflicts, adjust constraints deliberately, regenerate `uv.lock`, re-run; never remove the lockfile or commit `.env`. If hooks modify files, re-run verification after committing the formatted result. Rollback: delete added scaffold files.
 - **Doc updates:** `CHANGELOG.md` `[Unreleased]` (project scaffold), `docs/evidence/1.3-scaffold.md` (command summary + version pins).
 
-### [ ] 1.4 FastAPI skeleton, settings & health endpoint
+### [x] 1.4 FastAPI skeleton, settings & health endpoint
 
 - **Goal:** Bootable FastAPI app factory with pydantic-settings config, minimal `/` HTML landing page linking to `/docs`, and liveness `/healthz`; tests first baseline.
 - **Prerequisites:** `1.3` complete.
