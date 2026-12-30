@@ -201,6 +201,7 @@
   - Python 3.12 is provisioned per-user with a **pinned `uv` release** inside WSL2; dependencies are declared in `pyproject.toml` with dependency groups (`core`, `dev`), locked in committed `uv.lock`, and installed with `uv sync --frozen`. `.python-version` pins `3.12`.
   - Dev dependencies add `pytest-cov` (coverage gate M1) and `pip-audit` (security gate M7) to the handoff list; versions pinned in `uv.lock`.
   - Docker base/runtime and all service images use explicit pinned tags or digests (e.g. `python:3.12-slim-bookworm@sha256:...`, `postgres:16.x`, `redis:7.x`, pinned MinIO release tag, `elasticsearch:8.x.y`, `kibana:8.x.y`, pinned ingress-nginx/kind/metrics-server/Fluent Bit). **No `:latest` tags** anywhere (manifests, compose, Dockerfile, CI, docs commands).
+  - Step 1.5 pins the Python base digest `python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2`, the `uv` builder image `ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f`, and Debian bookworm `tini` `0.19.0-1+b3`. The actual runtime stage is a minimal `scratch` rootfs assembled from that same pinned Python base, `tini`, the locked core venv, and app code (ADR-0018) to satisfy the `<250 MB` and no-package-manager/no-shell constraints.
   - CI runs on `ubuntu-latest` with Python 3.12 via `uv`, matching local commands; Makefile targets are thin wrappers around the same commands.
 - **Consequences:** First executable steps include toolchain provisioning (1.2) and metadata/lock creation (1.3). Exact patch versions are chosen at implementation and pinned in the relevant artifact; upgrades require a deliberate change.
 - **Refs:** handoff §7, §17 M0/M7; observed host 2026-12-24.
@@ -273,3 +274,16 @@
   - The v1.0 handoff source document and every planning document were corrected in place. All future code, manifests, scripts, tests, CI, evidence, and commands must use `hoprelay`/`HopRelay` only.
 - **Consequences:** Earlier drafts are superseded on naming; no alternate prefix or alias is retained. Verification may assert the erroneous name is absent from repository files and the handoff.
 - **Refs:** owner correction 2026-12-25; handoff §1, §8, §12, §13, §14; ADR-0002.
+
+---
+
+## ADR-0018 — Minimal runtime image assembled from pinned Python base
+
+- **Status:** Provisional
+- **Context:** Step 1.5 requires a multi-stage image from `python:3.12-slim-bookworm@sha256:<pinned>` with `tini`, locked `uv.lock` dependencies in a venv, app code, non-root UID 10001, read-only-root-FS compatibility, and total size `<250 MB`; handoff NFR-8 adds no package manager and no shell (or minimal). The pinned `python:3.12-slim-bookworm` image is 185,296,688 bytes by itself (Docker `.Size`) and the locked core-only venv adds ~106 MB of files, so a direct `FROM python:3.12-slim-bookworm` runtime would exceed 250 MB and retain `apt`/`dpkg`/`pip`/shell. The single-node kind/WSL2 host is `x86_64`.
+- **Decision:**
+  - Keep the pinned Python image as the source of Python 3.12.16 runtime files and as the builder base; use `ghcr.io/astral-sh/uv:0.14.0@sha256:...` for `uv sync --frozen --no-dev --no-install-project` into `/opt/venv`.
+  - The final `scratch` runtime stage copies only: minimal Python stdlib (pip/ensurepip/idle/tkinter/tests removed), `libpython3.12.so.1.0`, explicitly listed shared libraries required by Python/core extensions, `tini`, CA/OpenSSL config, zoneinfo, nsswitch/passwd/group, `/tmp` (1777), `/opt/venv`, and `app/`. It exposes no shell, `apt`/`dpkg`, `pip`, compiler/build trees, or package lists, sets `USER 10001:10001`, `ENTRYPOINT ["/usr/bin/tini","--"]`, and default API `CMD` with `--no-access-log`.
+  - Runtime image is amd64/x86_64 only for now, matching the current WSL2/kind host; adding arm64 requires per-architecture shared-library lists.
+- **Consequences:** Image `.Size` is 223,783,342 bytes (<250 MB), runs as UID 10001 under `tini`, returns `/healthz` `{"status":"ok"}` including with `--read-only --tmpfs /tmp`, and contains no shell/package manager. Future native dependencies must update the explicit shared-library list; multi-arch builds need a follow-up.
+- **Refs:** handoff NFR-8, §7 container row; Step 1.5; ADR-0003, ADR-0012; `deploy/docker/Dockerfile`; `docs/evidence/1.5-image.md`.

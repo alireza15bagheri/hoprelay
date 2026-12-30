@@ -1,7 +1,7 @@
 # HopRelay — Stateless URL Shortener with Click Analytics
 
 **Repository:** `hoprelay` · **Product name:** HopRelay · **Handoff version:** 1.0
-**Status:** Planning baseline complete; steps `1.1`–`1.4` complete (toolchain, project scaffold, FastAPI skeleton with `/` landing and `/healthz`) — **no domain endpoints yet** (next executable step: `1.5` in [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md)).
+**Status:** Planning baseline complete; steps `1.1`–`1.5` complete (toolchain, project scaffold, FastAPI skeleton with `/` landing and `/healthz`, multi-stage non-root container image) — **no domain endpoints yet** (next executable step: `1.6` in [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md)).
 
 HopRelay is a production-grade URL shortener with asynchronous click analytics, designed from day one as a **completely stateless application tier** on Kubernetes. It is both a working product and a portfolio reference implementation of cloud-native architecture: stateless Deployments, externalized state, async task processing, structured log shipping, graceful lifecycle handling, and evidence-backed operational readiness.
 

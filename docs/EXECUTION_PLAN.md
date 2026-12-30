@@ -1,6 +1,6 @@
 # HopRelay — Execution Plan
 
-**Status:** Planning baseline (2026-12-24); steps 1.1–1.4 complete (1.1–1.2 on 2026-12-25; 1.3 on 2026-12-26; 1.4 on 2026-12-27; 1.1 PASS WITH RISKS); remaining steps unchecked.
+**Status:** Planning baseline (2026-12-24); steps 1.1–1.5 complete (1.1–1.2 on 2026-12-25; 1.3 on 2026-12-26; 1.4 on 2026-12-27; 1.5 on 2026-12-29; 1.1 PASS WITH RISKS); remaining steps unchecked.
 **Companions:** [`ROADMAP.md`](../ROADMAP.md) · [`DECISIONS.md`](DECISIONS.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`AGENTS.md`](../AGENTS.md) · [`evidence/`](evidence/README.md)
 
 This is the dependency-ordered work queue. Each step is self-contained and can be executed standalone by the daily prompt **`Execute step <STEP_ID> from docs/EXECUTION_PLAN.md`** (e.g., `Execute step 1.1 from docs/EXECUTION_PLAN.md`).
@@ -110,7 +110,7 @@ This is the dependency-ordered work queue. Each step is self-contained and can b
 - **Failure / rollback check:** If settings validation fails on missing `.env`, ensure non-secret defaults/computed host dev URLs do not require secrets to import; never hardcode real secrets. Rollback: revert `app/main.py`, `app/config.py`, tests.
 - **Doc updates:** `CHANGELOG.md` `[Unreleased]`, `docs/evidence/1.4-api-skeleton.md`.
 
-### [ ] 1.5 Multi-stage non-root container image
+### [x] 1.5 Multi-stage non-root container image
 
 - **Goal:** Single production-style image for API/worker/Beat: multi-stage build, `tini` as PID 1 entrypoint, non-root UID 10001, read-only-root-FS compatible, no build tools/package lists in runtime, image < 250 MB, `CMD` runs API.
 - **Prerequisites:** `1.3`, `1.4` complete.
@@ -1032,8 +1032,3 @@ This is the dependency-ordered work queue. Each step is self-contained and can b
 ### Handoff §9 Statelessness checklist → evidence location
 
 Evidence file `docs/evidence/7.3-statelessness-evidence.md` must contain a 13-row table (one row per handoff §9 checkbox, each row prefixed `| §9`) with PASS + proof command/output reference for: no session memory; no local-disk source of truth; no background threads/in-process schedulers; Beat single replica; no SQLite/local cache; config via env; migrations Job not startup; logs stdout/stderr only; readiness fails DB/Redis down while liveness is process-only; SIGTERM drain; `preStop` sleep 5 s; one image three commands; pods no PVC/StatefulSet identity.
-
-
-
-
-
