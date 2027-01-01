@@ -1,6 +1,6 @@
 # HopRelay — Execution Plan
 
-**Status:** Planning baseline (2026-12-24); steps 1.1–1.6 complete (1.1–1.2 on 2026-12-25; 1.3 on 2026-12-26; 1.4 on 2026-12-27; 1.5 on 2026-12-29; 1.6 on 2026-12-31; 1.1 PASS WITH RISKS); remaining steps unchecked.
+**Status:** Planning baseline (2026-12-24); steps 1.1–1.7 complete (1.1–1.2 on 2026-12-25; 1.3 on 2026-12-26; 1.4 on 2026-12-27; 1.5 on 2026-12-29; 1.6 on 2026-12-31; 1.7 on 2027-01-01; 1.1 PASS WITH RISKS); remaining steps unchecked.
 **Companions:** [`ROADMAP.md`](../ROADMAP.md) · [`DECISIONS.md`](DECISIONS.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`AGENTS.md`](../AGENTS.md) · [`evidence/`](evidence/README.md)
 
 This is the dependency-ordered work queue. Each step is self-contained and can be executed standalone by the daily prompt **`Execute step <STEP_ID> from docs/EXECUTION_PLAN.md`** (e.g., `Execute step 1.1 from docs/EXECUTION_PLAN.md`).
@@ -148,7 +148,7 @@ This is the dependency-ordered work queue. Each step is self-contained and can b
 - **Failure / rollback check:** If `make dev-up` is not yet defined (introduced in 1.7), run `dc up -d --build --wait` for this step, then `dc down -v`; never leave orphan containers. Port conflicts (5432/6379/9000/8000) → stop conflicting local services or change published ports consistently (document in evidence). Volume corruption → `dc down -v` reset (local dev only).
 - **Doc updates:** `docs/evidence/1.6-compose.md`, `docs/RUNBOOK.md` §Local bring-up (replace placeholder with actual service list/ports).
 
-### [ ] 1.7 Developer task runner (Makefile) & local scripts
+### [x] 1.7 Developer task runner (Makefile) & local scripts
 
 - **Goal:** One-command local workflows wrapping verified commands; cross-platform notes (WSL2/Make canonical; raw commands for Git Bash/PowerShell).
 - **Prerequisites:** `1.6` complete.

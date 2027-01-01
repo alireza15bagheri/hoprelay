@@ -77,7 +77,38 @@ dc down -v                         # stops/removes containers and local volumes 
 | `minio` | `pgsty/silo:RELEASE.2026-12-26T00-00-00Z` (MinIO-compatible fork, ADR-0019) | 9000 API, 9001 console | volume `minio_data`; `silo healthcheck ready`; bucket `reports` |
 | `minio-init` | `pgsty/silo:RELEASE.2026-12-26T00-00-00Z` | none | one-shot; idempotently creates private `reports` bucket via bundled `mcli`; exits 0 |
 
-Worker and Beat services are added in phases 3/4. `TODO(step 1.7)` Makefile targets wrap these commands (`make dev-up`, `make migrate`, `make test`, `make lint`, `make dev-down`); `make migrate` is functional after step 2.1.
+Worker and Beat services are added in phases 3/4.
+
+**Make targets (step 1.7; canonical WSL2 Ubuntu from repo root):**
+
+```bash
+make help          # list targets
+make dev-up        # dc up -d --build --wait
+make dev-down      # dc down -v --remove-orphans
+make logs          # follow compose service logs (tail 100)
+make lint          # uv run ruff check .
+make format        # uv run ruff format .
+make typecheck     # uv run mypy app
+make test          # uv run pytest -q
+make build         # docker build --pull -f deploy/docker/Dockerfile -t hoprelay:local .
+make migrate       # uv run alembic upgrade head (functional after step 2.1)
+```
+
+`k8s-up`/`k8s-down` are explicit non-zero placeholders until Phase 5 (step 5.8). No target hides command errors.
+
+**Windows alternatives / raw commands (from repo root):** PowerShell: `wsl.exe make dev-up` (runs the canonical WSL2 target). Git Bash: `make dev-up` if GNU Make is on `PATH`, otherwise `wsl.exe make dev-up`. If `make` is unavailable, run the equivalent commands directly:
+
+```bash
+docker compose -f deploy/compose/docker-compose.dev.yml --env-file .env up -d --build --wait   # dev-up
+docker compose -f deploy/compose/docker-compose.dev.yml --env-file .env down -v --remove-orphans  # dev-down
+docker compose -f deploy/compose/docker-compose.dev.yml --env-file .env logs -f --tail=100      # logs
+uv run ruff check .                   # lint
+uv run ruff format .                  # format
+uv run mypy app                       # typecheck
+uv run pytest -q                      # test
+uv run alembic upgrade head           # migrate (functional after step 2.1)
+docker build --pull -f deploy/docker/Dockerfile -t hoprelay:local .   # build
+```
 
 **Port conflicts (5432/6379/9000/9001/8000):** stop the conflicting local service or adjust published ports consistently; never change container DNS names. If the stack state is corrupt, reset local volumes with `dc down -v` and bring it up again; never leave orphan containers.
 

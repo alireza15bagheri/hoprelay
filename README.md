@@ -1,7 +1,7 @@
 # HopRelay — Stateless URL Shortener with Click Analytics
 
 **Repository:** `hoprelay` · **Product name:** HopRelay · **Handoff version:** 1.0
-**Status:** Planning baseline complete; steps `1.1`–`1.6` complete (toolchain, project scaffold, FastAPI skeleton with `/` landing and `/healthz`, multi-stage non-root container image, local compose stack with Postgres/Redis/object storage/API) — **no domain endpoints yet** (next executable step: `1.7` in [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md)).
+**Status:** Planning baseline complete; steps `1.1`–`1.7` complete (toolchain, project scaffold, FastAPI skeleton with `/` landing and `/healthz`, multi-stage non-root container image, local compose stack with Postgres/Redis/object storage/API, Makefile developer task runner) — **no domain endpoints yet** (next executable step: `1.8` in [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md)).
 
 HopRelay is a production-grade URL shortener with asynchronous click analytics, designed from day one as a **completely stateless application tier** on Kubernetes. It is both a working product and a portfolio reference implementation of cloud-native architecture: stateless Deployments, externalized state, async task processing, structured log shipping, graceful lifecycle handling, and evidence-backed operational readiness.
 
@@ -118,21 +118,23 @@ hoprelay/
 
 ---
 
-## Quickstart / bring-up flow (target contract — placeholder until implemented)
+## Quickstart / bring-up flow
 
-> **Not executable yet.** These commands are the target contract that later plan steps create and verify; step IDs show where each becomes available. Docker is not yet installed on this host — see step `1.1`/`1.2`.
+> The local compose stack and Make targets are executable after steps `1.6`/`1.7`; `make migrate` becomes functional in step `2.1`. The kind workflow below remains the target contract for Phases 5–6.
 
-**Local development stack (compose — Phase 1 onward):**
+**Local development stack (compose — verified in steps `1.6`/`1.7`):**
 
 ```bash
-# Step 1.6 compose stack exists; make targets arrive in step 1.7
-# Starts postgres, redis, minio, minio-init and api
-make dev-up
-curl -fsS http://localhost:8000/healthz   # expects {"status":"ok"}
-make migrate                              # available after step 2.1
-make test lint
-make dev-down
+# Canonical runtime: WSL2 Ubuntu from the repo root (see docs/RUNBOOK.md §3).
+# Prerequisite: copy .env.example to .env, fill local-only values, and add
+# POSTGRES_PASSWORD matching DATABASE_URL; never commit .env.
+make dev-up                                # postgres, redis, minio, minio-init, api
+curl -fsS http://localhost:8000/healthz    # expects {"status":"ok"}
+make lint typecheck test
+make dev-down                              # stops and removes local volumes
 ```
+
+From PowerShell or Git Bash on Windows, run targets through WSL from the repo root (`wsl.exe make dev-up`); direct `docker compose`/`uv` equivalents are listed in [`docs/RUNBOOK.md`](docs/RUNBOOK.md) §3. Run `make help` for all targets (`logs`, `format`, `build`, `migrate`, `k8s-up`/`k8s-down` placeholders).
 
 **Kubernetes on kind (Phase 5 onward, logging pipeline in Phase 6):**
 
@@ -145,8 +147,8 @@ curl -fsS --resolve hoprelay.local:80:127.0.0.1 http://hoprelay.local/readyz
 
 **Documentation entry points:** OpenAPI `/docs` and `/openapi.json`; operator procedures in [`docs/RUNBOOK.md`](docs/RUNBOOK.md); acceptance evidence in [`docs/evidence/`](docs/evidence/README.md).
 
-- **Already present:** repository initialized on `main`, remote `origin` → `git@github.com:alireza15bagheri/hoprelay.git`, SSH key registered for pushes, initial commit (`LICENSE`).
-- **Not yet provisioned (owned by execution steps):** Docker Engine/Compose, `make`, `kind`/`kubectl`, `k6`, Python 3.12 via `uv` inside WSL2 Ubuntu (`1.2`, `5.1`, `7.5`); Windows-side Python is 3.15 and is **not** used.
+- **Already present:** repository initialized on `main`, remote `origin` → `git@github.com:alireza15bagheri/hoprelay.git`, SSH key registered for pushes, initial commit (`LICENSE`); WSL2 Ubuntu toolchain provisioned (Docker Engine 29.10.2/Compose v5.8.1, `uv` 0.14.0 + Python 3.12.16, GNU Make 4.4.1, git 2.53.0).
+- **Not yet provisioned (owned by later steps):** `kind`/`kubectl` (`5.1`), `k6` (`7.5`); Windows-side Python is 3.15 and is **not** used.
 
 ### Reading order for a new engineer
 
