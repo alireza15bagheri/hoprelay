@@ -1,7 +1,7 @@
 # HopRelay — Stateless URL Shortener with Click Analytics
 
 **Repository:** `hoprelay` · **Product name:** HopRelay · **Handoff version:** 1.0
-**Status:** Planning baseline complete; steps `1.1`–`1.5` complete (toolchain, project scaffold, FastAPI skeleton with `/` landing and `/healthz`, multi-stage non-root container image) — **no domain endpoints yet** (next executable step: `1.6` in [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md)).
+**Status:** Planning baseline complete; steps `1.1`–`1.6` complete (toolchain, project scaffold, FastAPI skeleton with `/` landing and `/healthz`, multi-stage non-root container image, local compose stack with Postgres/Redis/object storage/API) — **no domain endpoints yet** (next executable step: `1.7` in [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md)).
 
 HopRelay is a production-grade URL shortener with asynchronous click analytics, designed from day one as a **completely stateless application tier** on Kubernetes. It is both a working product and a portfolio reference implementation of cloud-native architecture: stateless Deployments, externalized state, async task processing, structured log shipping, graceful lifecycle handling, and evidence-backed operational readiness.
 
@@ -125,7 +125,8 @@ hoprelay/
 **Local development stack (compose — Phase 1 onward):**
 
 ```bash
-# After step 1.6/1.7: starts postgres, redis, minio, minio-init and api
+# Step 1.6 compose stack exists; make targets arrive in step 1.7
+# Starts postgres, redis, minio, minio-init and api
 make dev-up
 curl -fsS http://localhost:8000/healthz   # expects {"status":"ok"}
 make migrate                              # available after step 2.1

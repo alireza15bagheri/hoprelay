@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-**Last updated:** 2026-12-25 (planning baseline + ADR-0017 naming correction)
+**Last updated:** 2026-12-31 (Step 1.5 ADR-0018, Step 1.6 ADR-0019)
 **Status legend:** **Accepted** = inherited mandate/default from handoff `HopRelay.md` v1.0 or owner correction · **Provisional** = explicit default locked by this planning run because the handoff leaves it unstated; change requires a new/updated ADR before affected steps execute.
 
 > Rule: no implementation step may silently deviate from these decisions. New decisions append a new ADR (`ADR-0018+`) and update [`CHANGELOG.md`](../CHANGELOG.md). Handoff sections remain authoritative where not superseded here.
@@ -28,6 +28,8 @@
 | [0015](#adr-0015--privacy-hashing-time-and-logging-redaction) | Privacy, hashing, time and logging redaction | Provisional | §4 FR-2/NFR-5/NFR-6, §12 |
 | [0016](#adr-0016--minio-internal-vs-public-endpoint-for-presigned-urls) | MinIO internal vs public endpoint for presigned URLs | Provisional | §4 FR-7, §13, §17 M4 |
 | [0017](#adr-0017--product-and-identifier-naming-standardized-on-hoprelay) | Product and identifier naming standardized on HopRelay | Accepted (owner correction) | §1, §8, §12, §13, §14 |
+| [0018](#adr-0018--minimal-runtime-image-assembled-from-pinned-python-base) | Minimal runtime image assembled from pinned Python base | Provisional | NFR-8, §7 container row |
+| [0019](#adr-0019--local-dev-object-storage-uses-maintained-minio-compatible-silo-image) | Local-dev object storage uses maintained MinIO-compatible Silo image | Provisional | §7 stack, §13 env, §17 M0 |
 
 ---
 
@@ -287,3 +289,17 @@
   - Runtime image is amd64/x86_64 only for now, matching the current WSL2/kind host; adding arm64 requires per-architecture shared-library lists.
 - **Consequences:** Image `.Size` is 223,783,342 bytes (<250 MB), runs as UID 10001 under `tini`, returns `/healthz` `{"status":"ok"}` including with `--read-only --tmpfs /tmp`, and contains no shell/package manager. Future native dependencies must update the explicit shared-library list; multi-arch builds need a follow-up.
 - **Refs:** handoff NFR-8, §7 container row; Step 1.5; ADR-0003, ADR-0012; `deploy/docker/Dockerfile`; `docs/evidence/1.5-image.md`.
+
+---
+
+## ADR-0019 — Local-dev object storage uses maintained MinIO-compatible Silo image
+
+- **Status:** Provisional
+- **Context:** Step 1.6 requires MinIO with a pinned image and a `minio-init` service creating the private `reports` bucket. On 2026-12-31 the upstream community image is no longer anonymously pullable: Docker Hub `minio/minio` returns repository not found/pull access denied, and Quay `quay.io/minio/minio` returns `401 Unauthorized` for anonymous pulls. MinIO's successor image `quay.io/minio/aistor/minio` is pullable (`RELEASE.2026-09-19T17-05-25Z` inspected) but requires a per-deployment license file and refuses S3 operations without one (`No license is installed`), which is incompatible with a zero-credential, reproducible local dev stack.
+- **Decision:**
+  - Use the pinned community fork image `pgsty/silo:RELEASE.2026-12-26T00-00-00Z` (digest `sha256:4689ceceda2aa0fd266c3c25036442a5c3af47abff78598a29c6df567c0942b8`, AGPLv3, maintained MinIO server fork) for the compose service named `minio`.
+  - Silo preserves the S3 API, `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD`, legacy `MINIO_*` environment variables, `x-minio-*` headers, and `/minio/*` health routes; the image bundles both `silo` and `mcli`.
+  - `minio-init` uses the same pinned image and bundles `mcli` to idempotently create bucket `reports` and set anonymous access to `private`. Application contract variables remain `MINIO_ENDPOINT`, `MINIO_PUBLIC_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, and `MINIO_BUCKET` (no rename).
+  - This applies to local compose dev infrastructure (and dev backing services unless superseded by another ADR); production/stretch choices are out of scope and require a new ADR. No `:latest` tags are introduced.
+- **Consequences:** Handoff/README refer to "MinIO" as the S3-compatible contract; the deployed binary is the maintained Silo fork instead of archived upstream MinIO community builds, avoiding unpatched upstream CVEs. Upgrades require reading Silo release notes and updating the pinned tag deliberately. If the owner requires vendor MinIO/AIStor specifically, license acquisition/storage and image selection need a follow-up ADR.
+- **Refs:** handoff §7 stack, §13 object storage env, §17 M0; Step 1.6; ADR-0012, ADR-0016; `deploy/compose/docker-compose.dev.yml`; `docs/evidence/1.6-compose.md`.

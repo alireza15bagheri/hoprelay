@@ -29,6 +29,7 @@
 | 1.3 | `1.3-scaffold.md` | Complete (PASS) | `pyproject.toml` core/dev groups, `uv.lock` (126 packages), quality configs, placeholder `.env.example` |
 | 1.4 | `1.4-api-skeleton.md` | Complete (PASS) | FastAPI factory, `/healthz`, `/` landing → `/docs`, settings for all env names, 6 tests |
 | 1.5 | `1.5-image.md` | Complete (PASS) | Multi-stage pinned-base image, `tini` PID 1, UID 10001, 223,783,342 bytes, `/healthz` ok; no shell/package manager; read-only FS smoke passed |
+| 1.6 | `1.6-compose.md` | Complete (PASS) | Compose stack Postgres/Redis/Silo(MinIO-compatible)/minio-init/API healthy, private `reports` bucket, `/healthz`, Redis PONG, Postgres accepting, bucket-ok; ADR-0019 Silo deviation |
 | 1.9 | `1.9-phase-1-gate.md` | Pending | Phase 1 gate |
 | 2.7 | `2.7-phase-2-gate.md` | Pending | Phase 2 gate |
 | 3.4 | `3.4-phase-3-gate.md` | Pending | Phase 3 gate |

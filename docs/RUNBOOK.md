@@ -16,7 +16,7 @@
 | Migrate Job | `job/migrate` | one-shot `alembic upgrade head` | stateless | platform team |
 | PostgreSQL | `sts/postgres` (dev only) | :5432 | stateful (system of record) | platform team |
 | Redis | `sts/redis` (dev only) | :6379 (DB0 cache/state, DB1 broker, DB2 results, DB3 rate/revocation) | stateful/ephemeral | platform team |
-| MinIO | `sts/minio` (dev only) | :9000 API, console :9001 (local) | stateful (exports) | platform team |
+| MinIO (compose: pinned Silo fork, ADR-0019) | `sts/minio` (dev only) | :9000 API, console :9001 (local) | stateful (exports) | platform team |
 | Elasticsearch | `sts/elasticsearch` (dev only) | :9200 via port-forward | stateful log index | platform team |
 | Kibana | `deploy/kibana` (dev only) | :5601 via port-forward | stateless UI | platform team |
 | Fluent Bit | `ds/fluent-bit` | DaemonSet | stateless | platform team |
@@ -50,17 +50,36 @@ curl -fsS --resolve hoprelay.local:80:127.0.0.1 http://hoprelay.local/readyz
 
 ## 3. Local development bring-up / tear-down
 
-`TODO(step 1.7)` real Makefile targets; canonical runtime WSL2 Ubuntu; copy `.env.example` → `.env` and fill local-only values (never commit `.env`).
+Local compose stack: `deploy/compose/docker-compose.dev.yml` (verified in step 1.6). Canonical runtime is WSL2 Ubuntu from the repo root. Local-dev only; never expose these ports publicly.
+
+**Prerequisite `.env`:** copy `.env.example` → `.env` (gitignored) and fill local-only values; never commit `.env`. Replace every `change-me` placeholder and add `POSTGRES_PASSWORD` matching the password in `DATABASE_URL` (`POSTGRES_USER`/`POSTGRES_DB` default to `hoprelay`; these bootstrap values are read by Compose, not application settings). `.env` holds host-reachable `localhost` URLs; the compose file injects service-DNS URLs (`postgres`, `redis`, `minio`) into containers and sets `MINIO_PUBLIC_ENDPOINT=http://localhost:9000` for local presigning.
 
 ```bash
-make dev-up      # compose: postgres, redis, minio, minio-init, api (worker/beat added in phases 3/4)
-make migrate     # alembic upgrade head against local Postgres (after step 2.1)
-curl -fsS http://localhost:8000/healthz
-make test lint
-make dev-down    # stops and removes volumes (local data reset)
+dc() { docker compose -f deploy/compose/docker-compose.dev.yml --env-file .env "$@"; }
+
+dc up -d --build --wait            # postgres, redis, minio, minio-init (one-shot), api
+curl -fsS http://localhost:8000/healthz   # {"status":"ok"}
+dc ps
+# dependency checks
+dc exec -T redis redis-cli ping                         # PONG
+dc exec -T postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'  # accepting connections
+dc exec -T api python -c "import boto3, os; s3=boto3.client('s3', endpoint_url=os.environ['MINIO_ENDPOINT'], aws_access_key_id=os.environ['MINIO_ACCESS_KEY'], aws_secret_access_key=os.environ['MINIO_SECRET_KEY']); s3.head_bucket(Bucket=os.environ['MINIO_BUCKET']); print('bucket-ok')"
+dc down -v                         # stops/removes containers and local volumes (data reset)
 ```
 
-**Ports:** API 8000, Postgres 5432, Redis 6379, MinIO 9000/9001 (all localhost). Conflicts: stop conflicting service or adjust ports consistently (never change container DNS names).
+**Services and ports (host-local):**
+
+| Service | Image / build | Host ports | Notes |
+|---|---|---|---|
+| `api` | `hoprelay:local` built from `deploy/docker/Dockerfile` | 8000 | depends on backing services healthy and `minio-init` completed successfully; `/healthz` check |
+| `postgres` | `postgres:16.16-bookworm` | 5432 | volume `postgres_data`; `pg_isready` healthcheck |
+| `redis` | `redis:7.4.12-bookworm` | 6379 | `appendonly yes`, volume `redis_data`; DB0 cache/metadata, DB1 broker, DB2 results, DB3 rate-limit/revocation (ADR-0008) |
+| `minio` | `pgsty/silo:RELEASE.2026-12-26T00-00-00Z` (MinIO-compatible fork, ADR-0019) | 9000 API, 9001 console | volume `minio_data`; `silo healthcheck ready`; bucket `reports` |
+| `minio-init` | `pgsty/silo:RELEASE.2026-12-26T00-00-00Z` | none | one-shot; idempotently creates private `reports` bucket via bundled `mcli`; exits 0 |
+
+Worker and Beat services are added in phases 3/4. `TODO(step 1.7)` Makefile targets wrap these commands (`make dev-up`, `make migrate`, `make test`, `make lint`, `make dev-down`); `make migrate` is functional after step 2.1.
+
+**Port conflicts (5432/6379/9000/9001/8000):** stop the conflicting local service or adjust published ports consistently; never change container DNS names. If the stack state is corrupt, reset local volumes with `dc down -v` and bring it up again; never leave orphan containers.
 
 ---
 

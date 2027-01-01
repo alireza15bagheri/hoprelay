@@ -1,0 +1,151 @@
+# HopRelay local development stack.
+# Usage (from repo root):
+#   docker compose -f deploy/compose/docker-compose.dev.yml --env-file .env up -d --build --wait
+#   docker compose -f deploy/compose/docker-compose.dev.yml --env-file .env down -v
+#
+# Local-dev only: credentials come from gitignored .env; container URLs use
+# service DNS while host tools use localhost URLs from .env.
+# Pinned images (no floating tags):
+#   postgres:16.16-bookworm
+#   redis:7.4.12-bookworm
+#   pgsty/silo:RELEASE.2026-12-26T00-00-00Z (maintained MinIO-compatible fork; ADR-0019)
+#   hoprelay:local (built from deploy/docker/Dockerfile)
+
+name: hoprelay-dev
+
+services:
+  postgres:
+    image: postgres:16.16-bookworm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hoprelay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-hoprelay}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - hoprelay
+
+  redis:
+    image: redis:7.4.12-bookworm
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 3s
+    networks:
+      - hoprelay
+
+  minio:
+    # MinIO's community image is no longer published; Silo is the maintained
+    # drop-in MinIO fork preserving MINIO_* env vars, S3 API, and /minio routes.
+    image: pgsty/silo:RELEASE.2026-12-26T00-00-00Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?set MINIO_ACCESS_KEY in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY in .env}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "silo", "healthcheck", "ready", "--url", "http://127.0.0.1:9000"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - hoprelay
+
+  minio-init:
+    image: pgsty/silo:RELEASE.2026-12-26T00-00-00Z
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mcli alias set local http://minio:9000 "$$MINIO_ACCESS_KEY" "$$MINIO_SECRET_KEY"
+        mcli mb --ignore-existing "local/$$MINIO_BUCKET"
+        mcli anonymous set private "local/$$MINIO_BUCKET"
+    environment:
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?set MINIO_ACCESS_KEY in .env}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY in .env}
+      MINIO_BUCKET: ${MINIO_BUCKET:-reports}
+      HOME: /tmp
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - hoprelay
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: hoprelay:local
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hoprelay}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-hoprelay}
+      REDIS_URL: redis://redis:6379/0
+      REDIS_STATE_URL: redis://redis:6379/3
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_PUBLIC_ENDPOINT: http://localhost:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?set MINIO_ACCESS_KEY in .env}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY in .env}
+      MINIO_BUCKET: ${MINIO_BUCKET:-reports}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
+      JWT_REFRESH_TTL_SECONDS: ${JWT_REFRESH_TTL_SECONDS:-604800}
+      IP_HASH_SALT: ${IP_HASH_SALT:?set IP_HASH_SALT in .env}
+      BASE_URL: ${BASE_URL:-http://localhost:8000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      RATE_LIMIT_CREATE_ANON: ${RATE_LIMIT_CREATE_ANON:-10/min}
+      RATE_LIMIT_CREATE_AUTH: ${RATE_LIMIT_CREATE_AUTH:-60/min}
+      RATE_LIMIT_REDIRECT_PER_IP: ${RATE_LIMIT_REDIRECT_PER_IP:-6000/min}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    networks:
+      - hoprelay
+
+networks:
+  hoprelay:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:

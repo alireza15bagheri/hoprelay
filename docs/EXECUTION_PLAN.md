@@ -1,6 +1,6 @@
 # HopRelay — Execution Plan
 
-**Status:** Planning baseline (2026-12-24); steps 1.1–1.5 complete (1.1–1.2 on 2026-12-25; 1.3 on 2026-12-26; 1.4 on 2026-12-27; 1.5 on 2026-12-29; 1.1 PASS WITH RISKS); remaining steps unchecked.
+**Status:** Planning baseline (2026-12-24); steps 1.1–1.6 complete (1.1–1.2 on 2026-12-25; 1.3 on 2026-12-26; 1.4 on 2026-12-27; 1.5 on 2026-12-29; 1.6 on 2026-12-31; 1.1 PASS WITH RISKS); remaining steps unchecked.
 **Companions:** [`ROADMAP.md`](../ROADMAP.md) · [`DECISIONS.md`](DECISIONS.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`AGENTS.md`](../AGENTS.md) · [`evidence/`](evidence/README.md)
 
 This is the dependency-ordered work queue. Each step is self-contained and can be executed standalone by the daily prompt **`Execute step <STEP_ID> from docs/EXECUTION_PLAN.md`** (e.g., `Execute step 1.1 from docs/EXECUTION_PLAN.md`).
@@ -129,7 +129,7 @@ This is the dependency-ordered work queue. Each step is self-contained and can b
 - **Failure / rollback check:** Image too large → inspect layers (`docker history hoprelay:local`), strip build artifacts; non-root failure → fix `USER`; container fails under read-only FS → ensure nothing writes outside `/tmp`. Rollback: delete Dockerfile; no runtime state.
 - **Doc updates:** `docs/evidence/1.5-image.md` (size, uid, health output), ADR-0012 note pinned base digest.
 
-### [ ] 1.6 Local compose dev stack (Postgres, Redis, MinIO, bucket init, API)
+### [x] 1.6 Local compose dev stack (Postgres, Redis, MinIO, bucket init, API)
 
 - **Goal:** Reproducible local stack: Postgres 16, Redis 7 (`appendonly yes`, Redis DB layout per ADR-0008), MinIO + `minio-init` creating private `reports` bucket, API service built from `deploy/docker/Dockerfile`; healthchecks, named volumes, explicit pinned tags, container env URLs (service DNS) while `.env` provides host-local values.
 - **Prerequisites:** `1.5` complete.
